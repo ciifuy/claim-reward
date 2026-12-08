@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ransomware Awareness Simulation</title>
+  <style>
+    :root {
+      --red: #b3121f;
+      --red2: #7d0a14;
+      --ink: #f2f2f2;
+      --gold: #ffd24a
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='1' fill='%23ffffff08'/%3E%3C/svg%3E");
+      font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px
+    }
+
+    .sim {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      color: #9a8a4a;
+      margin-bottom: 8px;
+      text-align: center
+    }
+
+    .window {
+      width: 100%;
+      max-width: 980px;
+      background: var(--red);
+      border: 1px solid #e0505b;
+      box-shadow: 0 0 0 1px #000, 0 30px 80px #000c, 0 0 60px #b3121f55
+    }
+
+    .titlebar {
+      background: linear-gradient(#2b2b2b, #141414);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: #ddd;
+      border-bottom: 1px solid #000
+    }
+
+    .titlebar .ctl {
+      display: flex;
+      gap: 14px;
+      font-size: 11px;
+      color: #aaa
+    }
+
+    .head {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--red2);
+      font-size: 12px
+    }
+
+    .head select {
+      background: #fff;
+      border: 1px solid #888;
+      font-size: 12px;
+      padding: 2px 4px
+    }
+
+    .body {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 14px;
+      padding: 14px
+    }
+
+    .left {
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .lock {
+      display: grid;
+      place-items: center;
+      background: #000;
+      border: 1px solid #e0505b;
+      padding: 16px 0
+    }
+
+    .lock svg {
+      width: 120px;
+      height: 120px;
+      filter: drop-shadow(0 0 14px #ff3b4e88)
+    }
+
+    .box {
+      background: #fff3c4;
+      color: #000;
+      border: 2px solid var(--gold);
+      padding: 10px;
+      text-align: center
+    }
+
+    .box.red {
+      background: #fff;
+      border-color: #e0505b
+    }
+
+    .box .lbl {
+      color: #b3121f;
+      font-weight: 700;
+      font-size: 13px
+    }
+
+    .box .date {
+      font-size: 13px;
+      margin: 2px 0 6px;
+      font-weight: 700
+    }
+
+    .box .tl {
+      font-size: 11px;
+      color: #b3121f;
+      font-weight: 700
+    }
+
+    .clock {
+      font-family: "Courier New", monospace;
+      font-size: 30px;
+      font-weight: 700;
+      color: #b3121f;
+      margin: 2px 0 6px;
+      font-variant-numeric: tabular-nums
+    }
+
+    .bar {
+      height: 10px;
+      background: #ddd;
+      border: 1px solid #555
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      background: #b3121f
+    }
+
+    .links {
+      font-size: 12px;
+      line-height: 1.9
+    }
+
+    .links a {
+      color: var(--gold);
+      text-decoration: underline;
+      cursor: pointer
+    }
+
+    .right {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0
+    }
+
+    .note {
+      background: #fff;
+      color: #000;
+      border: 1px solid #444;
+      height: 290px;
+      overflow: auto;
+      padding: 12px 14px;
+      font-family: "Courier New", monospace;
+      font-size: 12.5px;
+      line-height: 1.55
+    }
+
+    .note h4 {
+      margin: 10px 0 4px;
+      font-size: 13px
+    }
+
+    .note ul {
+      margin: 4px 0 8px 18px;
+      padding: 0
+    }
+
+    .pay {
+      background: #fff3c4;
+      border: 2px solid var(--gold);
+      color: #000;
+      padding: 10px 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center
+    }
+
+    .btc {
+      font-size: 46px;
+      color: #f7931a;
+      font-weight: 900;
+      line-height: 1
+    }
+
+    .pay .t {
+      font-size: 13px;
+      font-weight: 700
+    }
+
+    .pay .t small {
+      font-weight: 400;
+      color: #333;
+      display: block;
+      margin-top: 2px;
+      font-size: 11px
+    }
+
+    .addr {
+      margin-top: 6px;
+      background: #fff;
+      border: 1px solid #555;
+      padding: 5px 7px;
+      font-family: "Courier New", monospace;
+      font-size: 11.5px;
+      word-break: break-all
+    }
+
+    .btns {
+      display: flex;
+      gap: 10px
+    }
+
+    .btns button {
+      flex: 1;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid #000;
+      background: linear-gradient(#f4f4f4, #cfcfcf);
+      cursor: pointer;
+      color: #000
+    }
+
+    .btns button:hover {
+      background: linear-gradient(#fff, #ddd)
+    }
+
+    .btns button:active {
+      background: #bbb
+    }
+
+    .edu {
+      display: none;
+      background: #0f2a1c;
+      border: 1px solid #2f7a53;
+      color: #cfe9da;
+      padding: 14px 16px;
+      font-size: 12.5px;
+      line-height: 1.7
+    }
+
+    .edu.show {
+      display: block
+    }
+
+    .edu h3 {
+      margin: 0 0 6px;
+      color: #7de0ad;
+      font-size: 13px
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: #000a;
+      display: none;
+      place-items: center;
+      z-index: 9
+    }
+
+    .overlay.show {
+      display: grid
+    }
+
+    .dlg {
+      background: #ececec;
+      color: #000;
+      border: 1px solid #333;
+      width: min(380px, 92vw);
+      box-shadow: 0 10px 40px #000
+    }
+
+    .dlg .tb {
+      background: #2b6cb0;
+      color: #fff;
+      font-size: 12px;
+      padding: 5px 9px
+    }
+
+    .dlg .c {
+      padding: 18px 16px;
+      font-size: 13px;
+      line-height: 1.5
+    }
+
+    .dlg .f {
+      text-align: right;
+      padding: 0 14px 14px
+    }
+
+    .dlg button {
+      padding: 5px 22px;
+      font-size: 12px;
+      cursor: pointer
+    }
+
+    footer {
+      margin-top: 10px;
+      font-size: 10px;
+      color: #6b6b6b;
+      letter-spacing: 1px;
+      text-align: center
+    }
+
+    @media(max-width:760px) {
+      .body {
+        grid-template-columns: 1fr
+      }
+
+      .note {
+        height: 240px
+      }
+
+      .pay {
+        flex-direction: column;
+        align-items: flex-start
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="sim">SIMULASI EDUKASI • TIDAK ADA FILE YANG DIENKRIPSI, DIBACA, ATAU DIUBAH</div>
+
+  <div class="window">
+    <div class="titlebar"><span>🔒 Ransom Notice — Awareness Simulation</span><span
+        class="ctl"><span>—</span><span>☐</span><span>✕</span></span></div>
+    <div class="head">Language:
+      <select>
+        <option>Bahasa Indonesia</option>
+        <option>English</option>
+      </select>
+    </div>
+
+    <div class="body">
+      <div class="left">
+        <div class="lock">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M30 46V32a20 20 0 0 1 40 0v14" fill="none" stroke="#e8e8e8" stroke-width="8"
+              stroke-linecap="round" />
+            <rect x="20" y="44" width="60" height="46" rx="6" fill="#ff3b4e" />
+            <circle cx="50" cy="62" r="6" fill="#4a0a10" />
+            <rect x="47" y="64" width="6" height="14" rx="2" fill="#4a0a10" />
+          </svg>
+        </div>
+
+        <div class="box">
+          <div class="lbl">Payment will be raised on</div>
+          <div class="date" id="d1">--/--/---- --:--:--</div>
+          <div class="tl">Time Left</div>
+          <div class="clock" id="c1">00:00:00:00</div>
+          <div class="bar"><i style="width:100%"></i></div>
+        </div>
+
+        <div class="box red">
+          <div class="lbl">Your files will be lost on</div>
+          <div class="date" id="d2">--/--/---- --:--:--</div>
+          <div class="tl">Time Left</div>
+          <div class="clock" id="c2">00:00:00:00</div>
+          <div class="bar"><i id="b2" style="width:100%"></i></div>
+        </div>
+
+        <div class="links">
+          <a onclick="openDlg('Ini hanya simulasi. Tidak ada informasi pembayaran sungguhan.')">About bitcoin</a><br>
+          <a onclick="openDlg('Ini hanya simulasi. Tidak ada panduan pembayaran.')">How to buy bitcoins?</a><br>
+          <a onclick="openDlg('Ini hanya simulasi. Tidak ada kontak penyerang.')">Contact us</a>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="note">
+          <b>Oops, your files have been encrypted! (SIMULASI)</b>
+
+          Apa yang terjadi pada komputer saya?
+          Dokumen, foto, database, dan file penting lainnya tidak dapat dibuka karena telah dienkripsi. Mungkin Anda
+          sedang mencari cara memulihkannya, tetapi jangan buang waktu. Tidak ada yang bisa memulihkannya tanpa kunci
+          dekripsi kami.
+
+          Bisakah saya memulihkan file saya?
+          Tentu. Kami menjamin Anda dapat memulihkan semua file dengan aman. Namun Anda tidak punya banyak waktu.
+
+          Anda dapat mendekripsi beberapa file Anda secara gratis. Coba sekarang dengan menekan <Decrypt>.
+            Tetapi jika ingin mendekripsi semua file, Anda perlu membayar.
+            Anda hanya punya waktu 3 hari untuk mengirim pembayaran. Setelah itu harga akan naik dua kali lipat. Setelah
+            7 hari, Anda tidak akan bisa memulihkan file selamanya.
+
+            Bagaimana cara membayar?
+            Pembayaran diterima dalam Bitcoin. Kirim jumlah yang diminta ke alamat di bawah, lalu tekan <Check Payment>.
+
+              <b>Catatan: ini hanyalah teks fiktif untuk video edukasi tentang bagaimana ransomware menekan korbannya
+                dengan rasa panik dan batas waktu.</b>
+        </div>
+
+        <div class="pay">
+          <div class="btc">₿</div>
+          <div style="flex:1;min-width:0">
+            <div class="t">Send 0.05 BTC to this address: <small>(jumlah &amp; alamat fiktif — bukan wallet
+                sungguhan)</small></div>
+            <div class="addr">SIMULASI-TIDAK-VALID-0000-0000-0000-0000</div>
+          </div>
+        </div>
+
+        <div class="btns">
+          <button
+            onclick="openDlg('Simulasi: tidak ada pembayaran yang diperiksa. Dalam kasus nyata, membayar tebusan tidak menjamin file kembali.')">Check
+            Payment</button>
+          <button
+            onclick="openDlg('Simulasi: tidak ada proses dekripsi. Tidak ada file yang dienkripsi sejak awal.')">Decrypt</button>
+          <button onclick="toggleEdu()" style="background:linear-gradient(#e9ffe9,#b9e6c4)">What should I do?</button>
+        </div>
+
+        <div class="edu" id="edu">
+          <h3>LANGKAH AMAN SAAT MENGHADAPI RANSOMWARE</h3>
+          1. Putuskan perangkat dari jaringan (Wi-Fi/LAN) agar tidak menyebar.<br>
+          2. Jangan terburu-buru membayar tebusan — tidak ada jaminan file kembali.<br>
+          3. Laporkan ke tim TI atau pihak berwenang.<br>
+          4. Pulihkan dari backup yang bersih (prinsip 3-2-1).<br>
+          5. Update sistem dan lakukan pemeriksaan keamanan sebelum perangkat dipakai lagi.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>RANSOMWARE AWARENESS DEMO • FOR EDUCATIONAL USE ONLY</footer>
+
+  <div class="overlay" id="ov">
+    <div class="dlg">
+      <div class="tb">Simulation</div>
+      <div class="c" id="dmsg"></div>
+      <div class="f"><button onclick="closeDlg()">OK</button></div>
+    </div>
+  </div>
+
+  <script>
+    const pad = n => String(n).padStart(2, '0');
+    const fmtDate = d => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    const start = Date.now(), t1 = start + 3 * 864e5, t2 = start + 7 * 864e5;
+    document.getElementById('d1').textContent = fmtDate(new Date(t1));
+    document.getElementById('d2').textContent = fmtDate(new Date(t2));
+    function fmtLeft(ms) {
+      ms = Math.max(0, ms); const s = Math.floor(ms / 1000);
+      return `${pad(Math.floor(s / 86400))}:${pad(Math.floor(s % 86400 / 3600))}:${pad(Math.floor(s % 3600 / 60))}:${pad(s % 60)}`
+    }
+    function tick() {
+      const n = Date.now();
+      document.getElementById('c1').textContent = fmtLeft(t1 - n);
+      document.getElementById('c2').textContent = fmtLeft(t2 - n);
+      document.getElementById('b2').style.width = Math.max(0, (t2 - n) / (t2 - start) * 100) + '%';
+    }
+    tick(); setInterval(tick, 1000);
+    function toggleEdu() { const e = document.getElementById('edu'); e.classList.toggle('show'); if (e.classList.contains('show')) e.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }
+    function openDlg(m) { document.getElementById('dmsg').textContent = m; document.getElementById('ov').classList.add('show') }
+    function closeDlg() { document.getElementById('ov').classList.remove('show') }
+  </script>
+</body>
+
+</html>
